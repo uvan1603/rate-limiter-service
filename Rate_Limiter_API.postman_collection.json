@@ -1,0 +1,275 @@
+{
+  "info": {
+    "name": "Rate Limiter Service API",
+    "description": "Complete API collection for testing the Rate Limiter Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/v1/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "health"]
+        },
+        "description": "Check if the Rate Limiter Service is running"
+      },
+      "response": []
+    },
+    {
+      "name": "Rate Limit - Token Bucket (Allowed)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"apiKey\": \"client_123\",\n  \"identifier\": \"user_42\",\n  \"algorithm\": \"token_bucket\",\n  \"limit\": 100,\n  \"windowInSeconds\": 60\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/v1/rate-limit/check",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "rate-limit", "check"]
+        },
+        "description": "Check rate limit using token bucket algorithm (request allowed)"
+      },
+      "response": []
+    },
+    {
+      "name": "Rate Limit - Token Bucket (Multiple Rapid Requests)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"apiKey\": \"client_456\",\n  \"identifier\": \"user_100\",\n  \"algorithm\": \"token_bucket\",\n  \"limit\": 5,\n  \"windowInSeconds\": 60\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/v1/rate-limit/check",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "rate-limit", "check"]
+        },
+        "description": "Make multiple rapid requests to test token bucket. Run this 6+ times to see the rate limit in action."
+      },
+      "response": []
+    },
+    {
+      "name": "Rate Limit - Sliding Window (Allowed)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"apiKey\": \"client_789\",\n  \"identifier\": \"user_200\",\n  \"algorithm\": \"sliding_window\",\n  \"limit\": 10,\n  \"windowInSeconds\": 60\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/v1/rate-limit/check",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "rate-limit", "check"]
+        },
+        "description": "Check rate limit using sliding window algorithm"
+      },
+      "response": []
+    },
+    {
+      "name": "Rate Limit - Sliding Window (Multiple Rapid Requests)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"apiKey\": \"client_789\",\n  \"identifier\": \"user_300\",\n  \"algorithm\": \"sliding_window\",\n  \"limit\": 3,\n  \"windowInSeconds\": 60\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/v1/rate-limit/check",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "rate-limit", "check"]
+        },
+        "description": "Make multiple rapid requests (4+) to test sliding window limit enforcement"
+      },
+      "response": []
+    },
+    {
+      "name": "Create API Key",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Mobile Client\",\n  \"defaultLimit\": 1000,\n  \"defaultWindowInSeconds\": 3600\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/v1/api-keys",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "api-keys"]
+        },
+        "description": "Create a new API key with default rate limit configuration"
+      },
+      "response": []
+    },
+    {
+      "name": "Validation Error - Missing apiKey",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"identifier\": \"user_42\",\n  \"algorithm\": \"token_bucket\",\n  \"limit\": 100,\n  \"windowInSeconds\": 60\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/v1/rate-limit/check",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "rate-limit", "check"]
+        },
+        "description": "Test validation - should return 400 error"
+      },
+      "response": []
+    },
+    {
+      "name": "Validation Error - Invalid algorithm",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"apiKey\": \"client_123\",\n  \"identifier\": \"user_42\",\n  \"algorithm\": \"invalid_algorithm\",\n  \"limit\": 100,\n  \"windowInSeconds\": 60\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/v1/rate-limit/check",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "rate-limit", "check"]
+        },
+        "description": "Test validation - should return 400 error"
+      },
+      "response": []
+    },
+    {
+      "name": "Validation Error - Negative limit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"apiKey\": \"client_123\",\n  \"identifier\": \"user_42\",\n  \"algorithm\": \"token_bucket\",\n  \"limit\": -100,\n  \"windowInSeconds\": 60\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/v1/rate-limit/check",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "rate-limit", "check"]
+        },
+        "description": "Test validation - should return 400 error"
+      },
+      "response": []
+    },
+    {
+      "name": "Test Different Identifiers (Same API Key)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"apiKey\": \"client_001\",\n  \"identifier\": \"ip_192.168.1.1\",\n  \"algorithm\": \"token_bucket\",\n  \"limit\": 5,\n  \"windowInSeconds\": 60\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/v1/rate-limit/check",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "rate-limit", "check"]
+        },
+        "description": "Test rate limiting by IP address. Rate limits are per-identifier."
+      },
+      "response": []
+    },
+    {
+      "name": "Test Different API Keys (Same Identifier)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"apiKey\": \"client_002\",\n  \"identifier\": \"shared_user_id\",\n  \"algorithm\": \"sliding_window\",\n  \"limit\": 10,\n  \"windowInSeconds\": 60\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/v1/rate-limit/check",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["v1", "rate-limit", "check"]
+        },
+        "description": "Test that different API keys have separate rate limits even for the same identifier"
+      },
+      "response": []
+    }
+  ]
+}
